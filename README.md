@@ -54,3 +54,30 @@ stateDiagram-v2
 - Үл тоомсорлогдох (өөр рүүгээ буцах) шилжилтүүд: T2, T3, T5, T10, T11, T12.
 - `refill(n)` `[n <= 0]` нь ямар ч төлөвт өөрчлөлтгүй, `false` буцаана. Диаграмыг ачаалахгүйн тулд үүнийг доорх хүснэгтэд R0 мөрөөр тэмдэглэсэн.
 - T8-ийн activity-д `hasCoin=false` гэж бичсэн. Учир нь I3 (`hasCoin <=> READY`) инвариант SOLD_OUT төлөвт `hasCoin == false` байхыг шаарддаг.
+
+## Хэсэг B: Шилжилтийн 100% хамралттай тестүүд
+
+Тест файл: `src/test/java/mn/edu/must/sqat/GumballMachineTest.java`. Шилжилт бүрд нэг тест байгаа. Тест бүр зорилтот төлөвт хүргэх богино бэлтгэл хийгээд event-ийг дуудаж, дараа нь очих төлөв, буцаах утга, үлдэгдэл/dispensed-ийг assert хийнэ.
+
+| № | Эх төлөв | Event | Guard | Очих төлөв | Буцаах | Тестийн нэр |
+|---|---|---|---|---|---|---|
+| S1 | [*] | new GumballMachine(n) | n > 0 | IDLE | — | `s1_new_positive_toIdle` |
+| S2 | [*] | new GumballMachine(n) | n == 0 | SOLD_OUT | — | `s2_new_zero_toSoldOut` |
+| T1 | IDLE | insertCoin | — | READY | true | `t01_idle_insertCoin_toReady` |
+| T2 | IDLE | ejectCoin | — | IDLE | false | `t02_idle_ejectCoin_ignored` |
+| T3 | IDLE | turnCrank | — | IDLE | false | `t03_idle_turnCrank_ignored` |
+| T4 | IDLE | refill(n) | n > 0 | IDLE | true | `t04_idle_refill_staysIdle` |
+| T5 | READY | insertCoin | — | READY | false | `t05_ready_insertCoin_ignored` |
+| T6 | READY | ejectCoin | — | IDLE | true | `t06_ready_ejectCoin_toIdle` |
+| T7 | READY | turnCrank | gumballs > 1 | IDLE | true | `t07_ready_turnCrank_manyLeft_toIdle` |
+| T8 | READY | turnCrank | gumballs == 1 | SOLD_OUT | true | `t08_ready_turnCrank_lastOne_toSoldOut` |
+| T9 | READY | refill(n) | n > 0 | READY | true | `t09_ready_refill_staysReady` |
+| T10 | SOLD_OUT | insertCoin | — | SOLD_OUT | false | `t10_soldOut_insertCoin_returned` |
+| T11 | SOLD_OUT | ejectCoin | — | SOLD_OUT | false | `t11_soldOut_ejectCoin_ignored` |
+| T12 | SOLD_OUT | turnCrank | — | SOLD_OUT | false | `t12_soldOut_turnCrank_ignored` |
+| T13 | SOLD_OUT | refill(n) | n > 0 | IDLE | true | `t13_soldOut_refill_toIdle` |
+| R0 | дурын | refill(n) | n <= 0 | өөрчлөлтгүй | false | `r0_refill_nonPositive_noChange` |
+
+**Үр дүн** (`results/mvn-test-B.txt`): `Tests run: 16, Failures: 0, Errors: 0, Skipped: 0`, **BUILD SUCCESS**. Бүх тест ногоон гарсан.
+
+**Юу батлав / юу баталж чадахгүй вэ:** Эдгээр тестүүд нь загварын 13 шилжилт болон эхлэлийн 2 шилжилт бүр дор хаяж нэг удаа гүйцэтгэгдэж, тус бүрийн очих төлөв, буцаах утга, үлдэгдэл спецификацид тохирч байгааг батлав (шилжилтийн хамралт 100%). Гэвч тест бүр нэг л жишээ дээр, зөвхөн assert хийсэн талбаруудыг шалгадаг. Тиймээс assert хийгээгүй талбар (жишээ нь `hasCoin`) буруу утгатай үлдсэн эсэх, урт дарааллын дараа I1–I3 инвариантууд хадгалагдсан эсэхийг баталж чадахгүй. Ногоон тест нь "алдаагүй" гэсэн үг биш, зөвхөн "шалгасан зүйл дээр алдаа олдсонгүй" гэсэн үг.
