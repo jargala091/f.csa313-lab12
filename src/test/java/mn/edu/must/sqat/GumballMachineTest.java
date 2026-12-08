@@ -171,4 +171,16 @@ class GumballMachineTest {
         assertEquals(State.IDLE, m.getState());
         assertEquals(3, m.getGumballs());
     }
+
+    // ---------- D1: regression test from the checker counterexample ----------
+
+    @Test
+    @DisplayName("REG counterexample new(1), insertCoin, turnCrank -> SOLD_OUT with hasCoin false (I3)")
+    void regression_start1_insertCoin_turnCrank_hasCoinCleared() {
+        GumballMachine m = new GumballMachine(1);
+        m.insertCoin();
+        m.turnCrank();
+        assertEquals(State.SOLD_OUT, m.getState());
+        assertFalse(m.hasCoin(), "I3 violated: hasCoin must be false when state != READY");
+    }
 }
